@@ -5,8 +5,8 @@ import React from "react";
 import { Alert, Clipboard, Image, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
+import { SuccessIcon } from "@/constants/images";
 
-const SuccessIcon = require("@/assets/images/success.png");
 
 const ElectricitySuccess = () => {
   const { isDark, colors } = useTheme();

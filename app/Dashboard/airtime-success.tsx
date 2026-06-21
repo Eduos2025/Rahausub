@@ -1,15 +1,21 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
-import { Image, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect } from "react";
+import {
+  Image,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import * as Haptics from "expo-haptics";
 import * as Notifications from "expo-notifications";
 
 import { useTheme } from "../../context/ThemeContext";
-import { endPoints } from "@/constants/urls";
+import useUserStore from "../states/user";
 
 const SuccessIcon = require("@/assets/images/success.png");
 
@@ -27,10 +33,7 @@ const AirtimeSuccess = () => {
   const amountValue = Number(amount) || 0;
   const amountPayValue = Number(amountToPay) || 0;
 
-  const [refreshing, setRefreshing] = useState(false);
-  const [balance, setBalance] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [email, setEmail] = useState("");
+  const balance = useUserStore((n) => n?.user?.walletBalance) || 0;
 
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -64,101 +67,95 @@ const AirtimeSuccess = () => {
     );
   };
 
-  // 🔥 Fetch Balance Function
-  const getBalance = async (isRefresh = false) => {
-    try {
-      if (!isRefresh) setLoading(true);
-
-      const userToken = await AsyncStorage.getItem("userToken");
-
-      if (!userToken) {
-        console.log("No token found");
-        return;
-      }
-
-      const response = await fetch(
-        endPoints.getBalance,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ token: userToken }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (data.success) {
-        setBalance(Number(data.balance) || 0);
-        setEmail(data.email || "");
-      } else {
-        console.log("API Error:", data.message);
-      }
-    } catch (error) {
-      console.error("Fetch balance error:", error);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    getBalance();
-  }, []);
-
   useFocusEffect(
     useCallback(() => {
-      getBalance(true);
       triggerVibration();
     }, []),
   );
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.topSection}>
           <Image source={SuccessIcon} style={styles.successImage} />
-          <Text style={[styles.successTitle, { color: colors.primary }]}>Transaction Successful</Text>
+          <Text style={[styles.successTitle, { color: colors.primary }]}>
+            Transaction Successful
+          </Text>
           <Text style={[styles.successSubtitle, { color: colors.textMuted }]}>
             Thank you For Using Rahau Sub
           </Text>
         </View>
 
         <View style={styles.bottomSection}>
-          <View style={[styles.summaryCard, { backgroundColor: isDark ? colors.surface : "#ffffff", borderColor: colors.border }]}>
+          <View
+            style={[
+              styles.summaryCard,
+              {
+                backgroundColor: isDark ? colors.surface : "#ffffff",
+                borderColor: colors.border,
+              },
+            ]}
+          >
             <View style={styles.row}>
-              <Text style={[styles.label, { color: colors.textMuted }]}>Network:</Text>
-              <Text style={[styles.value, { color: colors.text }]}>{network || "-"}</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>
+                Network:
+              </Text>
+              <Text style={[styles.value, { color: colors.text }]}>
+                {network || "-"}
+              </Text>
             </View>
             <View style={styles.row}>
-              <Text style={[styles.label, { color: colors.textMuted }]}>Phone Number:</Text>
-              <Text style={[styles.value, { color: colors.text }]}>{phoneNumber || "-"}</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>
+                Phone Number:
+              </Text>
+              <Text style={[styles.value, { color: colors.text }]}>
+                {phoneNumber || "-"}
+              </Text>
             </View>
             <View style={styles.row}>
-              <Text style={[styles.label, { color: colors.textMuted }]}>Amount</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>
+                Amount
+              </Text>
               <Text style={[styles.value, { color: colors.text }]}>
                 {amountValue ? `₦${amountValue.toLocaleString()}` : "-"}
               </Text>
             </View>
             <View style={styles.row}>
-              <Text style={[styles.label, { color: colors.textMuted }]}>Discount</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>
+                Discount
+              </Text>
               <Text style={[styles.value, { color: colors.text }]}>
                 {discount ? `${discount}%` : "-"}
               </Text>
             </View>
             <View style={styles.row}>
-              <Text style={[styles.label, { color: colors.textMuted }]}>Amount Payed</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>
+                Amount Payed
+              </Text>
               <Text style={[styles.value, { color: colors.text }]}>
                 {amountPayValue ? `₦${amountPayValue.toLocaleString()}` : "-"}
               </Text>
             </View>
           </View>
 
-          <View style={[styles.balanceCard, { backgroundColor: isDark ? colors.surface : "#f8fbff", borderColor: colors.border }]}>
-            <Text style={[styles.balanceLabel, { color: colors.textMuted }]}>Wallet Balance</Text>
+          <View
+            style={[
+              styles.balanceCard,
+              {
+                backgroundColor: isDark ? colors.surface : "#f8fbff",
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Text style={[styles.balanceLabel, { color: colors.textMuted }]}>
+              Wallet Balance
+            </Text>
             <View style={styles.balanceRow}>
-              <Text style={[styles.balanceSmall, { color: colors.textMuted }]}>Balance after</Text>
+              <Text style={[styles.balanceSmall, { color: colors.textMuted }]}>
+                Balance after
+              </Text>
               <Text style={[styles.balanceValue, { color: colors.primary }]}>
                 ₦{balance.toLocaleString()}
               </Text>
@@ -166,8 +163,13 @@ const AirtimeSuccess = () => {
           </View>
 
           <View style={styles.actions}>
-            <TouchableOpacity style={[styles.outlineButton, { borderColor: colors.secondary }]} activeOpacity={0.85}>
-              <Text style={[styles.outlineText, { color: colors.secondary }]}>Receipt</Text>
+            <TouchableOpacity
+              style={[styles.outlineButton, { borderColor: colors.secondary }]}
+              activeOpacity={0.85}
+            >
+              <Text style={[styles.outlineText, { color: colors.secondary }]}>
+                Receipt
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.fillButton}
