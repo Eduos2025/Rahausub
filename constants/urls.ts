@@ -25,7 +25,7 @@ export const endPoints = {
   generateAccount: `${baseUrl}/api.php?action=generate_account`,
   fingerPrintSetting: `${baseUrl}/fingerPrintSetting.php`,
   setPassword: `${baseUrl}/setPasswords.php`,
-  setPin: `${baseUrl}/setPin.php`,
+  setPin: `${baseUrl}/api.php?action=set_pin`,
   getTVPlans: `${baseUrl}/getTvPlans.php`,
   verifySmartCard: `${baseUrl}/verifySmartCard.php`,
   tvSub: `${baseUrl}/tvSub.php`,
